@@ -34,6 +34,22 @@ exports.handler = async (event) => {
     await getNoticesStore().setJSON("list", list);
   }
 
+  // 사진 여러 장: 사진마다 새 id로 저장하고 글에는 id 목록(pics)만 남긴다.
+  async function saveImages(id, images) {
+    const stamp = Date.now().toString(36);
+    return Promise.all(images.map(async (img, i) => {
+      const key = `${id}-${stamp}-${i}`;
+      await getImagesStore().set(key, String(img).split(",").pop());
+      return key;
+    }));
+  }
+  const picsOf = (n) => n.pics || (n.hasImage ? [n.id] : []);
+  async function removeImages(keys) {
+    await Promise.all(keys.map((key) => getImagesStore().delete(key).catch(() => {})));
+  }
+  const MAX_PICS = 100;
+  const kindOf = (k) => (["story", "still", "event"].includes(k) ? k : "story");
+
   try {
     if (event.httpMethod === "GET" && action === "list") {
       const notices = await loadNotices();
@@ -62,24 +78,48 @@ exports.handler = async (event) => {
       if (!title) return json({ error: "제목을 입력해주세요." }, 400);
       const notices = await loadNotices();
       const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-      // 이미지는 목록 데이터를 무겁게 만들지 않도록 별도 저장소에 id로 저장하고,
-      // 공지 항목에는 hasImage 플래그만 남긴다.
-      let hasImage = false;
-      if (incoming.image) {
-        const b64 = incoming.image.includes(",") ? incoming.image.split(",").pop() : incoming.image;
-        await getImagesStore().set(id, b64);
-        hasImage = true;
-      }
+      const images = Array.isArray(incoming.images) ? incoming.images : incoming.image ? [incoming.image] : [];
+      const pics = await saveImages(id, images);
       const item = {
         id,
+        kind: kindOf(incoming.kind),
         title,
         body: (incoming.body || "").trim(),
         url: (incoming.url || "").trim(),
-        hasImage,
+        pics,
+        hasImage: pics.length > 0,
         created_at: new Date().toISOString(),
       };
       notices.push(item);
       await saveNotices(notices);
+      return json({ ok: true, item });
+    }
+
+    if (event.httpMethod === "POST" && action === "edit") {
+      const incoming = JSON.parse(event.body || "{}");
+      if (!adminPassword) return json({ error: "관리자 비밀번호(ADMIN_PASSWORD)가 서버에 설정되어 있지 않습니다." }, 500);
+      if ((incoming.password || "") !== adminPassword) return json({ error: "비밀번호가 올바르지 않습니다." }, 401);
+      const title = (incoming.title || "").trim();
+      if (!title) return json({ error: "제목을 입력해주세요." }, 400);
+      const notices = await loadNotices();
+      const item = notices.find((n) => n.id === incoming.id);
+      if (!item) return json({ error: "글을 찾을 수 없습니다." }, 404);
+      // pics = 남길 사진 id, images = 새로 더할 사진. 사진이 많으면 여러 번에 나눠 온다.
+      const before = picsOf(item);
+      const kept = Array.isArray(incoming.pics) ? before.filter((k) => incoming.pics.includes(k)) : before;
+      const images = Array.isArray(incoming.images) ? incoming.images : [];
+      if (kept.length + images.length > MAX_PICS) return json({ error: `사진은 한 글에 ${MAX_PICS}장까지입니다.` }, 400);
+      const added = await saveImages(item.id, images);
+      Object.assign(item, {
+        kind: kindOf(incoming.kind || item.kind),
+        title,
+        body: (incoming.body || "").trim(),
+        url: (incoming.url || "").trim(),
+        pics: [...kept, ...added],
+      });
+      item.hasImage = item.pics.length > 0;
+      await saveNotices(notices);
+      await removeImages(before.filter((k) => !kept.includes(k)));
       return json({ ok: true, item });
     }
 
@@ -92,9 +132,7 @@ exports.handler = async (event) => {
       const target = notices.find((n) => n.id === incoming.id);
       notices = notices.filter((n) => n.id !== incoming.id);
       await saveNotices(notices);
-      if (target && target.hasImage) {
-        try { await getImagesStore().delete(incoming.id); } catch (e) {}
-      }
+      if (target) await removeImages(picsOf(target));
       return json({ ok: true });
     }
 
