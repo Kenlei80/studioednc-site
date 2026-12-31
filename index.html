@@ -61,14 +61,14 @@ header nav a{white-space:nowrap}@media(min-width:561px){header nav{gap:0 clamp(1
 const $=i=>document.getElementById(i);
 {const f=()=>{const n=matchMedia('(max-width:700px)').matches?'hero-ph':'hero-pc',e=$('hv');if(e.dataset.n!=n){e.dataset.n=n;e.poster=n+'.jpg';e.src=n+'.mp4';}};window.fitV=f}
 let pz=matchMedia('(prefers-reduced-motion:reduce)').matches;const v=$('hv'),lab=()=>{$('pz').textContent=pz?'재생':'멈춤';pz?v.pause():v.play().catch(e=>{if(e.name=='AbortError')return;pz=true;$('pz').textContent='재생'})};fitV();matchMedia('(max-width:700px)').addEventListener('change',()=>{fitV();if(!pz&&!document.body.classList.contains('in'))v.play().catch(()=>{})});$('pz').onclick=()=>{pz=!pz;lab()};lab();
-const C=[[0,"영화"],[3.02,"행사스케치"],[7.73,"유튜브"],[9.9,"재연 VCR, 어쩌다 법정"],[11.85,"유튜브, 법대로 말해봐"],[13.26,"유튜브, 법률사무소 우린"],[16.7,"영화"],[21.05,"영화, VFX"]];const LV=/(^|\.)studioednc\.com$|\.netlify\.app$/.test(location.hostname),H=$('fw').firstElementChild,mb=matchMedia('(max-width:700px)');let gi=0;
+const C=[[0,"영화"],[3.02,"행사스케치"],[7.73,"유튜브"],[9.93,"유튜브, 모리안"],[12.53,"재연 VCR, 어쩌다 법정"],[14.48,"유튜브, 법대로 말해봐"],[15.89,"유튜브, 법률사무소 우린"],[19.33,"영화"],[23.68,"영화, VFX"]];const LV=/(^|\.)studioednc\.com$|\.netlify\.app$/.test(location.hostname),H=$('fw').firstElementChild,mb=matchMedia('(max-width:700px)');let gi=0;
 const Lw=['EVERYDAY|NEW\u00a0CREATION','STUDIO|E.D.N.C.'].map((l,k)=>{let n=0;return `<span class="t t${k}" aria-hidden="true">${l.split('|').map(w=>`<span class="q">${[...w].map(c=>`<i style="--r:${n*7%11};--i:${n++}"${k&&c!='.'&&w[1]=='.'?' class="gd"':''}><u>${c}</u></i>`).join('')}</span>`).join('')}</span>`}).join('');
 H.innerHTML=Lw+'<canvas id="px" aria-hidden="true"></canvas><b class="bm" aria-hidden="true"></b>';
 H.insertAdjacentHTML('beforebegin','<span class="ry">REC · SEOUL, KOREA, EST. 2021</span>');H.insertAdjacentHTML('afterend','<div class="ld">기획부터 촬영, 편집, 색보정, AI VFX까지, <br>영상 제작의 전 과정을 다루는 종합 콘텐츠 스튜디오, 스튜디오이디앤씨입니다.</div>');
 $('st').insertAdjacentHTML('beforeend','<span id="tc" aria-hidden="true">00:00:00:00</span>');
 let lc='',lz='';const TT=[...H.querySelectorAll('.t')];let sg=-1,mo=1,pt=99;
 // 글자 단계: 0 EveryDayNewCreation, 1 STUDIO E.D.N.C.
-const G=[[0,0],[4.25,1],[13.26,0],[16.7,1]];
+const G=[[0,0],[4.25,1],[15.89,0],[19.33,1]];
 const RD=matchMedia('(prefers-reduced-motion:reduce)').matches;let pr=0;
 const say=(g,cut)=>{if(g==sg)return;sg=g;H.classList.toggle('s1',g>0);TT.forEach((e,i)=>e.classList.toggle('on',i==g));if(!cut&&!pz&&!RD){stop();H.classList.remove('go','lit');void H.offsetWidth;H.classList.add('go')}};
 const knock=()=>{},setM=n=>{mo=n;$('fw').className='mo3';stop();H.classList.remove('go','lit');pt=99},enter=()=>{if(mo==1&&!RD&&!pz&&sg>=0){H.classList.remove('go','lit');hop(-1,sg)}};
@@ -87,11 +87,11 @@ for(const c of B){const d=t-S-c.n*.05;if(d<0)continue;const p=Math.min(1,d/.55),
 draw(0);say.draw=draw;pr=requestAnimationFrame(fr)};
 setM(mo);
 // 영상 위치: 시작, 폰 가로위치, 위로 올림(%)
-const X=[[0,45],[.75,50],[1.835,62],[3.02,54],[4.25,45],[5.28,27],[6.53,50],[7.74,54],[8.82,79],[9.9,84],[11.85,86],[13.26,76],[14.51,42],[14.95,80],[16.7,50],[18.92,24],[19.83,64],[21.05,50]];
+const X=[[0,45],[.75,50],[1.835,62],[3.02,54],[4.25,45],[5.28,27],[6.53,50],[7.74,54],[8.82,79],[9.93,82],[12.53,84],[14.48,86],[15.89,76],[17.14,42],[17.58,80],[19.33,50],[21.55,24],[22.46,64],[23.68,50]];
 const at=(a,t)=>a.filter(z=>z[0]<=t).pop();
 const tick=()=>{const t=v.currentTime,g=at(G,t)[1];say(g,sg<0);$('tc').textContent=[0,0,t|0,t%1*24|0].map(x=>String(x).padStart(2,0)).join(':');if(t<.4&&pt>t)knock();pt=t;
 const c=C.filter(z=>z[0]<=t).pop()[1];if(c!=lc){lc=c;$('cp').innerHTML=`<i>${c}</i>`}
-const x=at(X,t),m=mb.matches,k=x[1]+'|'+m;if(k!=lz){lz=k;v.style.objectPosition=m?x[1]+'% 50%':'50% 50%';v.style.transform=x[2]&&!m?`translateY(-${x[2]}%)`:'none';$('st').classList.toggle('q',x[2]!=null)}};
+const x=at(X,t),m=mb.matches||innerWidth<innerHeight*1.2,k=x[1]+'|'+m;if(k!=lz){lz=k;v.style.objectPosition=m?x[1]+'% 50%':'50% 50%';v.style.transform=x[2]&&!m?`translateY(-${x[2]}%)`:'none';$('st').classList.toggle('q',x[2]!=null)}};
 /* 픽셀 게임 인트로: 2021부터 2027까지 점프, 로고, 자동차, 현실로 */
 const PX=(()=>{
 const F={S:'0111110000100000111000001000011111 ',T:'11111001000010000100001000010000100',U:'10001100011000110001100011000101110',D:'11110100011000110001100011000111110',I:'11111001000010000100001000010011111',O:'01110100011000110001100011000101110',E:'11111100001000011110100001000011111',N:'10001110011010110011100011000110001',C:'01111100001000010000100001000001111','.':'00000000000000000000000000110001100',0:'01110100011001110101110011000101110',1:'00100011000010000100001000010001110',2:'01110100010000100110010001000011111',3:'11110000010000101110000010000111110',4:'00010001100101010010111110001000010',5:'11111100001111000001000011000101110',6:'01110100001000011110100011000101110',7:'11111000010001000100010000100001000',8:'01110100011000101110100011000101110',9:'01110100011000101111000010000101110'};F.S='01111100001000001110000010000111110';
@@ -149,9 +149,9 @@ for(const s of Ls){const A=word(s,z),x0=Math.round((W-A.w)/2),gd=s.indexOf('E.')
 if(t<5&&pc){const s=String(score).padStart(6,'0');txt(q,s,Math.round(W-tw(s,1)-W*.034)+1,Math.round(100/k)+1,1,'#1c1710');txt(q,s,Math.round(W-tw(s,1)-W*.034),Math.round(100/k),1,'#fff')}
 fx=fx.filter(f=>t-f.t<f.l);for(const f of fx){const d=t-f.t;rc(q,f.c,f.x+f.a*d|0,f.y+f.b*d+130*d*d|0,2,2)}return cx};
 const vid=(cell)=>{const a=v.getBoundingClientRect(),b=st.getBoundingClientRect(),w=v.videoWidth,h=v.videoHeight;if(!w)return;const s=Math.max(a.width/w,a.height/h),op=getComputedStyle(v).objectPosition.split(' ').map(parseFloat),mw=m.width=Math.max(1,Math.ceil(CW/cell)),mh=m.height=Math.max(1,Math.ceil(CH/cell));mq.fillStyle='#14100a';mq.fillRect(0,0,mw,mh);mq.drawImage(v,((a.left-b.left)+(a.width-w*s)*op[0]/100)/cell,((a.top-b.top)+(a.height-h*s)*op[1]/100)/cell,w*s/cell,h*s/cell)};
-const end=()=>{if(!GM)return;cancelAnimationFrame(raf);GM=null;removeEventListener('keydown',key);removeEventListener('resize',size);c.remove();const h=$('gh');h&&h.remove();st.classList.remove('gaming','real');document.body.classList.remove('gm');v.playbackRate=1;if(v.readyState&&t<TR)v.currentTime=19.9;if(!pz)v.play().catch(()=>{});if(!document.body.classList.contains('in'))requestAnimationFrame(()=>{tick();enter()})};
+const end=()=>{if(!GM)return;cancelAnimationFrame(raf);GM=null;removeEventListener('keydown',key);removeEventListener('resize',size);c.remove();const h=$('gh');h&&h.remove();st.classList.remove('gaming','real');document.body.classList.remove('gm');v.playbackRate=1;if(v.readyState&&t<TR)v.currentTime=22.53;if(!pz)v.play().catch(()=>{});if(!document.body.classList.contains('in'))requestAnimationFrame(()=>{tick();enter()})};
 const step=n=>{raf=requestAnimationFrame(step);if(!last){last=n}let dt=Math.min(.05,(n-last)/1000);last=n;if(document.body.classList.contains('in'))return end();
-if(t<TR&&!v.paused)v.pause();if(t<.3&&v.readyState>0&&Math.abs(v.currentTime-19.88)>.04&&!v.seeking)v.currentTime=19.88;if(t+dt>=TR&&t<TR&&(v.readyState<2||v.seeking)&&wait<4){wait+=dt;dt=0}if(t<TR&&t+dt>=TR){v.playbackRate=.6;v.play().catch(()=>{})}t+=dt;draw();if(t>=END)end()};
+if(t<TR&&!v.paused)v.pause();if(t<.3&&v.readyState>0&&Math.abs(v.currentTime-22.51)>.04&&!v.seeking)v.currentTime=22.51;if(t+dt>=TR&&t<TR&&(v.readyState<2||v.seeking)&&wait<4){wait+=dt;dt=0}if(t<TR&&t+dt>=TR){v.playbackRate=.6;v.play().catch(()=>{})}t+=dt;draw();if(t>=END)end()};
 const draw=()=>{const cx=world();g.imageSmoothingEnabled=false;g.globalAlpha=1;g.clearRect(0,0,CW,CH);const p=(t-TR)/(END-TR);if(p<=0){g.drawImage(o,0,0,W*k,HH*k);return}
 if(p>.44)st.classList.add('real');const zoom=1+Math.min(1,p*1.6)**2*.7,ox=(cx+28)*k,oy=(gy-8)*k;g.save();g.translate(ox,oy);g.scale(zoom,zoom);g.translate(-ox,-oy);g.drawImage(o,0,0,W*k,HH*k);g.restore();
 const cell=Math.max(1,Math.round(lerp(k*7,1,Math.min(1,p*1.12)**.7))),B=k*6,R=p/.52*Math.hypot(Math.max(ox,CW-ox),Math.max(oy,CH-oy));vid(cell);if(p<.55){g.save();g.beginPath();for(let y=0;y<CH;y+=B)for(let x=0;x<CW;x+=B){const r=Math.abs(Math.sin(x*12.9+y*78.2)*43758)%1;if(Math.hypot(x+B/2-ox,y+B/2-oy)<R*(1.06)-r*B*3.5)g.rect(x,y,B,B)}g.clip()}g.drawImage(m,0,0,m.width*cell,m.height*cell);if(p<.55)g.restore();if(p>.8)c.style.opacity=1-(p-.8)/.2};
